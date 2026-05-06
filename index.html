@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Igreja Ebenezer - Acesso Restrito</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #f5f6f8;
+      font-family: system-ui, 'Segoe UI', 'Arial', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* === TELA DE LOGIN === */
+    .login-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #0a2540 0%, #01875f 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    .login-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .login-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 48px;
+      padding: 40px 32px;
+      width: 90%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3);
+      animation: fadeInUp 0.6s ease;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .login-card i {
+      font-size: 70px;
+      color: #01875f;
+      margin-bottom: 20px;
+    }
+    .login-card h2 {
+      color: #0a2540;
+      font-size: 1.8rem;
+      margin-bottom: 12px;
+    }
+    .login-card p {
+      color: #4b5563;
+      margin-bottom: 28px;
+      font-size: 0.9rem;
+    }
+    .login-input-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    .login-input-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 13px;
+      color: #1e2f3e;
+      margin-bottom: 6px;
+    }
+    .login-input-group input {
+      width: 100%;
+      padding: 14px 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 40px;
+      font-size: 16px;
+      outline: none;
+      transition: all 0.2s;
+      background: white;
+    }
+    .login-input-group input:focus {
+      border-color: #01875f;
+      box-shadow: 0 0 0 3px rgba(1, 135, 95, 0.2);
+    }
+    .btn-login {
+      background: #01875f;
+      color: white;
+      border: none;
+      width: 100%;
+      padding: 14px;
+      border-radius: 40px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 8px;
+    }
+    .btn-login:hover {
+      background: #0a2540;
+    }
+    .login-error {
+      color: #d63031;
+      font-size: 13px;
+      margin-top: 15px;
+      display: none;
+    }
+    .login-footer {
+      margin-top: 25px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    /* Conteúdo principal (mesmo do original) */
+    .main-content {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+    .card {
+      max-width: 450px;
+      width: 100%;
+      background: white;
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.1);
+    }
+    .header { text-align: center; margin-bottom: 18px; }
+    .igreja-titulo {
+      background: #0a2540;
+      color: white;
+      padding: 16px 12px;
+      border-radius: 28px;
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      line-height: 1.4;
+    }
+    .versiculo {
+      font-size: 12px;
+      color: #01875f;
+      margin: 14px 0 10px;
+      font-style: italic;
+      line-height: 1.4;
+      padding: 0 6px;
+    }
+    .lideres {
+      background: #f0f4fa;
+      padding: 10px;
+      border-radius: 24px;
+      font-size: 13px;
+      color: #1e2f3e;
+      margin-top: 8px;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 24px 0 20px;
+    }
+    .menu-item {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 22px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+    }
+    .menu-item i {
+      font-size: 38px;
+      color: #01875f;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+    .menu-item span {
+      font-weight: 600;
+      font-size: 15px;
+      color: #01875f;
+      display: block;
+    }
+    .menu-item:hover {
+      border-color: #01875f;
+      background: #fefef9;
+      transform: translateY(-2px);
+    }
+    .rodape {
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      border-top: 1px solid #ecf3f9;
+      padding-top: 16px;
+      margin-top: 8px;
+    }
+    .rodape i { color: #01875f; margin-right: 4px; }
+
+    /* Modal e toast (mesmo do original) */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      visibility: hidden;
+      opacity: 0;
+      transition: all 0.2s ease;
+    }
+    .modal-overlay.active { visibility: visible; opacity: 1; }
+    .modal-container {
+      background: #fff;
+      width: 90%;
+      max-width: 400px;
+      max-height: 85vh;
+      border-radius: 32px;
+      box-shadow: 0 25px 40px rgba(0, 0, 0, 0.3);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 24px 20px 30px;
+      position: relative;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-container::-webkit-scrollbar { width: 5px; }
+    .modal-container::-webkit-scrollbar-track { background: #eef2f6; border-radius: 10px; }
+    .modal-container::-webkit-scrollbar-thumb { background: #01875f; border-radius: 10px; }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #e2edf2;
+      padding-bottom: 12px;
+    }
+    .modal-header h3 { color: #0a2540; font-size: 1.4rem; font-weight: 700; }
+    .btn-fechar {
+      background: none;
+      border: none;
+      font-size: 28px;
+      cursor: pointer;
+      color: #94a3b8;
+      transition: 0.2s;
+    }
+    .btn-fechar:hover { color: #d63031; }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 13px;
+      color: #1e2f3e;
+      margin-bottom: 6px;
+    }
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 24px;
+      font-size: 14px;
+      outline: none;
+      transition: 0.2s;
+      background: white;
+    }
+    .input-group input:focus, .input-group select:focus {
+      border-color: #01875f;
+      box-shadow: 0 0 0 2px rgba(1, 135, 95, 0.2);
+    }
+
+    .foto-area { text-align: center; margin-bottom: 20px; }
+    .foto-label {
+      display: inline-block;
+      background: #eef2f6;
+      padding: 10px 20px;
+      border-radius: 40px;
+      cursor: pointer;
+      color: #01875f;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .foto-label i { margin-right: 6px; }
+    #previewFotoModal {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-top: 12px;
+      border: 3px solid #01875f;
+      background: #fff;
+    }
+
+    .btn-salvar-modal {
+      background: #01875f;
+      color: white;
+      border: none;
+      width: 100%;
+      padding: 12px;
+      border-radius: 40px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 8px;
+    }
+    .btn-salvar-modal:hover { background: #0a2540; }
+
+    .toast-central {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: #d1fae5;
+      color: #065f46;
+      padding: 16px 24px;
+      border-radius: 40px;
+      font-weight: bold;
+      font-size: 16px;
+      text-align: center;
+      z-index: 2000;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      border-left: 6px solid #01875f;
+      display: none;
+      white-space: nowrap;
+    }
+    .toast-central.error {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border-left-color: #d63031;
+    }
+    @media (max-width: 480px) {
+      .toast-central { font-size: 14px; padding: 12px 20px; white-space: normal; width: 80%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TELA DE LOGIN -->
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-card">
+    <i class="fas fa-church"></i>
+    <h2>Igreja Ebenezer</h2>
+    <p>Área restrita - Acesso autorizado</p>
+    <div class="login-input-group">
+      <label><i class="fas fa-lock"></i> Senha de acesso</label>
+      <input type="password" id="senhaInput" placeholder="Digite a senha" autocomplete="off">
+    </div>
+    <button class="btn-login" id="btnLogin">Entrar</button>
+    <div id="loginError" class="login-error">❌ Senha incorreta. Tente novamente.</div>
+    <div class="login-footer">Ministério Ebenezer • Até aqui nos ajudou o Senhor</div>
+  </div>
+</div>
+
+<!-- CONTEÚDO PRINCIPAL (mesmo original, funcionalidade do cadastro intacta) -->
+<div class="main-content" id="mainContent" style="display: none;">
+  <div class="card">
+    <div class="header">
+      <div class="igreja-titulo">IGREJA EVANGÉLICA<br>ASSEMBLEIA DE DEUS<br>MINISTÉRIO EBENEZER</div>
+      <div class="versiculo">“Então Samuel pegou uma pedra e a ergueu entre Mispá e Sem; e deu-lhe o nome de Ebenézer, dizendo: ‘Até aqui o Senhor nos ajudou’” — 1Sm 7.12</div>
+      <div class="lideres">🕊️ <b>Pr. Pres.:</b> Pr. Marcos Morais &nbsp;|&nbsp; <b>Vice Pres.:</b> Ev. Robério Alves</div>
+    </div>
+
+    <div class="menu-grid">
+      <div class="menu-item" id="btnAbrirCadastro"><i class="fas fa-user-plus"></i><span>Cadastro</span></div>
+      <div class="menu-item" id="btnAbrirMembros"><i class="fas fa-users"></i><span>Membros</span></div>
+      <div class="menu-item"><i class="fas fa-hand-holding-heart"></i><span>Dízimo</span></div>
+      <div class="menu-item"><i class="fas fa-gift"></i><span>Ofertas</span></div>
+      <div class="menu-item"><i class="fas fa-receipt"></i><span>Despesas</span></div>
+      <div class="menu-item"><i class="fas fa-chart-pie"></i><span>Resumo Anual</span></div>
+    </div>
+
+    <div class="rodape"><i class="fas fa-church"></i> “Até aqui o Senhor nos ajudou” • Igreja Ebenezer</div>
+  </div>
+</div>
+
+<!-- MODAL DE CADASTRO (idêntico ao original) -->
+<div id="modalCadastro" class="modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h3><i class="fas fa-user-plus"></i> Cadastrar Membro</h3>
+      <button class="btn-fechar" id="fecharModal">&times;</button>
+    </div>
+    <div class="foto-area">
+      <label class="foto-label" for="fotoModal"><i class="fas fa-camera"></i> Buscar foto</label>
+      <input type="file" id="fotoModal" accept="image/*" style="display: none;">
+      <br><img id="previewFotoModal" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ccc'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="Prévia">
+    </div>
+    <div class="input-group"><label><i class="fas fa-user"></i> Nome completo</label><input type="text" id="nomeModal" placeholder="Ex: João da Silva"></div>
+    <div class="input-group"><label><i class="fas fa-id-card"></i> CPF</label><input type="text" id="cpfModal" placeholder="000.000.000-00"></div>
+    <div class="input-group"><label><i class="fas fa-phone"></i> Telefone</label><input type="text" id="telefoneModal" placeholder="(00) 00000-0000"></div>
+    <div class="input-group"><label><i class="fas fa-map-marker-alt"></i> Endereço</label><input type="text" id="enderecoModal" placeholder="Rua, número, bairro, cidade"></div>
+    <div class="input-group"><label><i class="fas fa-venus-mars"></i> Gênero</label><select id="generoModal"><option value="">Selecione</option><option>Masculino</option><option>Feminino</option><option>Outro</option></select></div>
+    <div class="input-group"><label><i class="fas fa-calendar-alt"></i> Data de Nascimento</label><input type="date" id="nascimentoModal"></div>
+    <div class="input-group"><label><i class="fas fa-calendar-alt"></i> Data de Batismo</label><input type="date" id="batismoModal"></div>
+    <div class="input-group"><label><i class="fas fa-heart"></i> Estado Civil</label><select id="estadoCivilModal"><option value="">Selecione</option><option>Solteiro(a)</option><option>Casado(a)</option><option>Divorciado(a)</option><option>Viúvo(a)</option><option>União Estável</option></select></div>
+    <div class="input-group"><label><i class="fas fa-church"></i> Cargo</label><select id="cargoModal"><option value="">Selecione</option><option>Membro</option><option>Diácono</option><option>Presbítero</option><option>Pastor</option><option>Evangelista</option><option>Missionário</option><option>Obreiro</option><option>Levita</option><option>Auxiliar</option></select></div>
+    <div class="input-group"><label><i class="fas fa-circle"></i> Status</label><select id="statusModal"><option value="Ativo">Ativo</option><option value="Inativo">Inativo</option></select></div>
+    <button class="btn-salvar-modal" id="salvarClienteModal"><i class="fas fa-save"></i> Salvar Membro</button>
+  </div>
+</div>
+
+<div id="toastCentral" class="toast-central"></div>
+
+<script>
+  // ========== LÓGICA DE LOGIN ==========
+  const loginOverlay = document.getElementById('loginOverlay');
+  const mainContent = document.getElementById('mainContent');
+  const btnLogin = document.getElementById('btnLogin');
+  const senhaInput = document.getElementById('senhaInput');
+  const loginError = document.getElementById('loginError');
+  
+  // Senha definida: ebenezer2025
+  const SENHA_CORRETA = "ebenezer2025";
+  
+  function realizarLogin() {
+    const senha = senhaInput.value;
+    if (senha === SENHA_CORRETA) {
+      // Esconde a tela de login com animação
+      loginOverlay.classList.add('hidden');
+      // Mostra o conteúdo principal
+      mainContent.style.display = 'flex';
+      // Limpa erro se houver
+      loginError.style.display = 'none';
+    } else {
+      loginError.style.display = 'block';
+      senhaInput.value = '';
+      senhaInput.focus();
+    }
+  }
+  
+  btnLogin.addEventListener('click', realizarLogin);
+  senhaInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') realizarLogin();
+  });
+  
+  // ========== CÓDIGO ORIGINAL DO CADASTRO (preservado integralmente) ==========
+  const modal = document.getElementById('modalCadastro');
+  const btnAbrir = document.getElementById('btnAbrirCadastro');
+  const btnFechar = document.getElementById('fecharModal');
+  const toast = document.getElementById('toastCentral');
+
+  btnAbrir.addEventListener('click', () => modal.classList.add('active'));
+  function fecharModal() { modal.classList.remove('active'); }
+  btnFechar.addEventListener('click', fecharModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) fecharModal(); });
+
+  function mostrarToast(texto, isError = false) {
+    toast.textContent = texto;
+    toast.style.display = 'block';
+    if (isError) toast.classList.add('error');
+    else toast.classList.remove('error');
+    setTimeout(() => { toast.style.display = 'none'; }, 3000);
+  }
+
+  const inputFoto = document.getElementById('fotoModal');
+  const preview = document.getElementById('previewFotoModal');
+  let fotoBase64 = "";
+  inputFoto.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = ev => { fotoBase64 = ev.target.result; preview.src = fotoBase64; };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  const cpfInput = document.getElementById('cpfModal');
+  cpfInput.addEventListener('input', e => {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+    if (v.length > 3) v = v.replace(/^(\d{3})(\d)/, '$1.$2');
+    if (v.length > 7) v = v.replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3');
+    if (v.length > 11) v = v.replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d)/, '$1.$2.$3-$4');
+    e.target.value = v;
+  });
+  const telInput = document.getElementById('telefoneModal');
+  telInput.addEventListener('input', e => {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+    if (v.length > 2) v = v.replace(/^(\d{2})(\d)/, '($1) $2');
+    if (v.length > 7) v = v.replace(/(\d{5})(\d)/, '$1-$2');
+    e.target.value = v;
+  });
+
+  const btnSalvar = document.getElementById('salvarClienteModal');
+  btnSalvar.addEventListener('click', () => {
+    const nome = document.getElementById('nomeModal').value.trim();
+    const cpf = document.getElementById('cpfModal').value.trim();
+    const telefone = document.getElementById('telefoneModal').value.trim();
+    const endereco = document.getElementById('enderecoModal').value.trim();
+    const genero = document.getElementById('generoModal').value;
+    const nascimento = document.getElementById('nascimentoModal').value;
+    const batismo = document.getElementById('batismoModal').value;
+    const estadoCivil = document.getElementById('estadoCivilModal').value;
+    const cargo = document.getElementById('cargoModal').value;
+    const status = document.getElementById('statusModal').value;
+
+    if (!nome) { mostrarToast('❌ Informe o nome.', true); return; }
+    if (!cpf) { mostrarToast('❌ Informe o CPF.', true); return; }
+    if (!telefone) { mostrarToast('❌ Informe o telefone.', true); return; }
+    if (!endereco) { mostrarToast('❌ Informe o endereço.', true); return; }
+    if (!genero) { mostrarToast('❌ Selecione o gênero.', true); return; }
+    if (!nascimento) { mostrarToast('❌ Informe a data de nascimento.', true); return; }
+    if (!batismo) { mostrarToast('❌ Informe a data de batismo.', true); return; }
+    if (!estadoCivil) { mostrarToast('❌ Selecione o estado civil.', true); return; }
+    if (!cargo) { mostrarToast('❌ Selecione o cargo.', true); return; }
+
+    let membros = JSON.parse(localStorage.getItem('membros_igreja')) || [];
+    const cpfExistente = membros.find(m => m.cpf === cpf);
+    if (cpfExistente) { mostrarToast('⚠️ CPF já cadastrado.', true); return; }
+
+    const novoMembro = {
+      id: Date.now(), nome, cpf, telefone, endereco, genero, nascimento, batismo, estadoCivil, cargo, status,
+      foto: fotoBase64 || null, dataCadastro: new Date().toISOString()
+    };
+    membros.push(novoMembro);
+    localStorage.setItem('membros_igreja', JSON.stringify(membros));
+
+    document.getElementById('nomeModal').value = '';
+    document.getElementById('cpfModal').value = '';
+    document.getElementById('telefoneModal').value = '';
+    document.getElementById('enderecoModal').value = '';
+    document.getElementById('generoModal').value = '';
+    document.getElementById('nascimentoModal').value = '';
+    document.getElementById('batismoModal').value = '';
+    document.getElementById('estadoCivilModal').value = '';
+    document.getElementById('cargoModal').value = '';
+    document.getElementById('statusModal').value = 'Ativo';
+    fotoBase64 = '';
+    preview.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ccc'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E";
+    inputFoto.value = '';
+
+    mostrarToast('✅ Membro cadastrado com sucesso!', false);
+    fecharModal();
+  });
+</script>
+<!-- MODAL MEMBROS COM EDIÇÃO CORRIGIDA (LIMPA CAMPOS APÓS SALVAR) -->
+<div id="modalMembros" class="modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h3><i class="fas fa-users"></i> Membros Cadastrados</h3>
+      <button class="btn-fechar" id="fecharModalMembros">&times;</button>
+    </div>
+    <!-- CONTADOR DE MEMBROS -->
+    <div id="contadorMembros" style="text-align: center; background: #eef2f6; border-radius: 30px; padding: 8px; margin-bottom: 15px; font-weight: bold; color: #0a2540;">
+      Total: 0 membros
+    </div>
+    <div style="margin-bottom: 15px; display: flex; gap: 10px; justify-content: center;">
+      <button id="filtroTodos" class="filtro-btn ativo">Todos</button>
+      <button id="filtroAtivos" class="filtro-btn">Ativos</button>
+      <button id="filtroInativos" class="filtro-btn">Inativos</button>
+    </div>
+    <div id="listaMembros"></div>
+  </div>
+</div>
+
+<!-- Modal de confirmação personalizado (exclusão) -->
+<div id="confirmModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 3000; justify-content: center; align-items: center;">
+  <div style="background: white; border-radius: 28px; padding: 24px; width: 280px; text-align: center; box-shadow: 0 20px 35px rgba(0,0,0,0.2);">
+    <i class="fas fa-question-circle" style="font-size: 48px; color: #e74c3c; margin-bottom: 12px;"></i>
+    <p style="margin-bottom: 20px; font-weight: bold;">Tem certeza que deseja excluir este membro?</p>
+    <div style="display: flex; gap: 12px; justify-content: center;">
+      <button id="confirmSim" style="background: #e74c3c; color: white; border: none; padding: 8px 20px; border-radius: 40px; cursor: pointer;">Sim</button>
+      <button id="confirmNao" style="background: #eef2f6; color: #1e2f3e; border: none; padding: 8px 20px; border-radius: 40px; cursor: pointer;">Não</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .filtro-btn {
+    background: #eef2f6;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 40px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #1e2f3e;
+    transition: 0.2s;
+  }
+  .filtro-btn.ativo {
+    background: #01875f;
+    color: white;
+  }
+  .membro-card {
+    background: #f9fbfe;
+    border-radius: 20px;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid #ecf3f9;
+  }
+  .membro-resumo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .membro-foto {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #e2e8f0;
+  }
+  .membro-nome {
+    font-weight: bold;
+    font-size: 16px;
+    color: #0a2540;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-bolinha {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-left: 6px;
+  }
+  .status-verde { background-color: #2ecc71; }
+  .status-vermelho { background-color: #e74c3c; }
+  .membro-detalhes {
+    display: none;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #e2edf2;
+    font-size: 13px;
+    color: #1e2f3e;
+  }
+  .acoes-membro {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .btn-editar-membro, .btn-excluir-membro {
+    border: none;
+    padding: 6px 15px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .btn-editar-membro { background: #e0f2e9; color: #01875f; }
+  .btn-excluir-membro { background: #fee2e2; color: #d63031; }
+</style>
+
+<script>
+  (function() {
+    const modalMembros = document.getElementById('modalMembros');
+    const btnMembros = document.getElementById('btnAbrirMembros');
+    const fecharMembros = document.getElementById('fecharModalMembros');
+    const filtroTodos = document.getElementById('filtroTodos');
+    const filtroAtivos = document.getElementById('filtroAtivos');
+    const filtroInativos = document.getElementById('filtroInativos');
+    const confirmModal = document.getElementById('confirmModal');
+    const confirmSim = document.getElementById('confirmSim');
+    const confirmNao = document.getElementById('confirmNao');
+    const contadorDiv = document.getElementById('contadorMembros');
+    
+    let filtroAtual = 'todos';
+    let pendingDeleteId = null;
+    let editandoMembroId = null;
+    const btnSalvarOriginal = document.getElementById('salvarClienteModal');
+    let btnAtualizarTemp = null;
+    
+    // Referências aos campos do formulário de cadastro
+    const nomeInput = document.getElementById('nomeModal');
+    const cpfInput = document.getElementById('cpfModal');
+    const telefoneInput = document.getElementById('telefoneModal');
+    const enderecoInput = document.getElementById('enderecoModal');
+    const generoSelect = document.getElementById('generoModal');
+    const nascimentoInput = document.getElementById('nascimentoModal');
+    const batismoInput = document.getElementById('batismoModal');
+    const estadoCivilSelect = document.getElementById('estadoCivilModal');
+    const cargoSelect = document.getElementById('cargoModal');
+    const statusSelect = document.getElementById('statusModal');
+    const previewFoto = document.getElementById('previewFotoModal');
+    const inputFoto = document.getElementById('fotoModal');
+    
+    // Função para limpar o formulário de cadastro
+    function limparFormularioCadastro() {
+      nomeInput.value = '';
+      cpfInput.value = '';
+      telefoneInput.value = '';
+      enderecoInput.value = '';
+      generoSelect.value = '';
+      nascimentoInput.value = '';
+      batismoInput.value = '';
+      estadoCivilSelect.value = '';
+      cargoSelect.value = '';
+      statusSelect.value = 'Ativo';
+      previewFoto.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ccc'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E";
+      inputFoto.value = '';
+      window.fotoBase64 = '';
+      editandoMembroId = null;
+    }
+    
+    // Capturar nova foto quando o usuário escolher
+    if (inputFoto) {
+      inputFoto.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(ev) {
+            const foto = ev.target.result;
+            previewFoto.src = foto;
+            window.fotoBase64 = foto;
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+    
+    function atualizarFiltro() {
+      [filtroTodos, filtroAtivos, filtroInativos].forEach(btn => btn.classList.remove('ativo'));
+      if (filtroAtual === 'todos') filtroTodos.classList.add('ativo');
+      if (filtroAtual === 'ativos') filtroAtivos.classList.add('ativo');
+      if (filtroAtual === 'inativos') filtroInativos.classList.add('ativo');
+    }
+    
+    function atualizarContador(total, filtrados) {
+      if (filtroAtual === 'todos') {
+        contadorDiv.innerHTML = `Total: ${total} membro${total !== 1 ? 's' : ''}`;
+      } else {
+        contadorDiv.innerHTML = `Filtrado: ${filtrados} de ${total} membro${total !== 1 ? 's' : ''}`;
+      }
+    }
+    
+    function fecharConfirmModal() {
+      confirmModal.style.display = 'none';
+      pendingDeleteId = null;
+    }
+    
+    function excluirMembro(id) {
+      let membros = JSON.parse(localStorage.getItem('membros_igreja')) || [];
+      const novosMembros = membros.filter(m => m.id !== id);
+      localStorage.setItem('membros_igreja', JSON.stringify(novosMembros));
+      renderizarListaMembros();
+      if (typeof mostrarToast === 'function') mostrarToast('✅ Membro excluído com sucesso', false);
+      else alert('Membro excluído com sucesso');
+    }
+    
+    confirmSim.addEventListener('click', () => {
+      if (pendingDeleteId !== null) excluirMembro(pendingDeleteId);
+      fecharConfirmModal();
+    });
+    confirmNao.addEventListener('click', fecharConfirmModal);
+    
+    function carregarMembroParaEdicao(membro) {
+      editandoMembroId = membro.id;
+      // Preenche o formulário
+      nomeInput.value = membro.nome;
+      cpfInput.value = membro.cpf;
+      telefoneInput.value = membro.telefone;
+      enderecoInput.value = membro.endereco;
+      generoSelect.value = membro.genero;
+      nascimentoInput.value = membro.nascimento;
+      batismoInput.value = membro.batismo;
+      estadoCivilSelect.value = membro.estadoCivil;
+      cargoSelect.value = membro.cargo;
+      statusSelect.value = membro.status;
+      // Carrega a foto existente
+      if (membro.foto) {
+        previewFoto.src = membro.foto;
+        window.fotoBase64 = membro.foto;
+      } else {
+        previewFoto.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ccc'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E";
+        window.fotoBase64 = '';
+      }
+      
+      // Cria botão "Atualizar Membro" se não existir
+      if (!btnAtualizarTemp && btnSalvarOriginal) {
+        const originalParent = btnSalvarOriginal.parentNode;
+        btnAtualizarTemp = btnSalvarOriginal.cloneNode(true);
+        btnAtualizarTemp.innerHTML = '<i class="fas fa-sync-alt"></i> Atualizar Membro';
+        btnSalvarOriginal.style.display = 'none';
+        originalParent.appendChild(btnAtualizarTemp);
+        
+        btnAtualizarTemp.addEventListener('click', function atualizar() {
+          const nome = nomeInput.value.trim();
+          const cpf = cpfInput.value.trim();
+          const telefone = telefoneInput.value.trim();
+          const endereco = enderecoInput.value.trim();
+          const genero = generoSelect.value;
+          const nascimento = nascimentoInput.value;
+          const batismo = batismoInput.value;
+          const estadoCivil = estadoCivilSelect.value;
+          const cargo = cargoSelect.value;
+          const status = statusSelect.value;
+          const foto = window.fotoBase64 || null;
+          
+          if (!nome || !cpf || !telefone || !endereco || !genero || !nascimento || !batismo || !estadoCivil || !cargo) {
+            if (typeof mostrarToast === 'function') mostrarToast('❌ Preencha todos os campos.', true);
+            else alert('Preencha todos os campos');
+            return;
+          }
+          
+          let membros = JSON.parse(localStorage.getItem('membros_igreja')) || [];
+          // Verifica CPF duplicado (ignorando o próprio)
+          const cpfExistente = membros.find(m => m.cpf === cpf && m.id !== editandoMembroId);
+          if (cpfExistente) {
+            if (typeof mostrarToast === 'function') mostrarToast('⚠️ CPF já cadastrado para outro membro.', true);
+            else alert('CPF já cadastrado');
+            return;
+          }
+          
+          const index = membros.findIndex(m => m.id === editandoMembroId);
+          if (index !== -1) {
+            membros[index] = {
+              ...membros[index],
+              nome, cpf, telefone, endereco, genero, nascimento, batismo, estadoCivil, cargo, status,
+              foto: foto
+            };
+            localStorage.setItem('membros_igreja', JSON.stringify(membros));
+            if (typeof mostrarToast === 'function') mostrarToast('✅ Membro atualizado!', false);
+            // Restaura o botão original
+            if (btnAtualizarTemp) btnAtualizarTemp.remove();
+            btnSalvarOriginal.style.display = 'inline-block';
+            btnAtualizarTemp = null;
+            // Limpa o formulário de cadastro
+            limparFormularioCadastro();
+            // Fecha o modal de cadastro
+            document.getElementById('modalCadastro').classList.remove('active');
+            // Atualiza a lista de membros se o modal estiver aberto
+            if (modalMembros.classList.contains('active')) renderizarListaMembros();
+          } else {
+            if (typeof mostrarToast === 'function') mostrarToast('❌ Erro na edição.', true);
+          }
+        });
+      }
+    }
+    
+    function renderizarListaMembros() {
+      const container = document.getElementById('listaMembros');
+      if (!container) return;
+      let todosMembros = JSON.parse(localStorage.getItem('membros_igreja')) || [];
+      let membros = [...todosMembros];
+      if (filtroAtual === 'ativos') membros = membros.filter(m => m.status === 'Ativo');
+      if (filtroAtual === 'inativos') membros = membros.filter(m => m.status === 'Inativo');
+      
+      atualizarContador(todosMembros.length, membros.length);
+      
+      if (membros.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:20px;">Nenhum membro encontrado.</div>';
+        return;
+      }
+      container.innerHTML = '';
+      membros.forEach(membro => {
+        const bolinhaClass = membro.status === 'Ativo' ? 'status-verde' : 'status-vermelho';
+        const fotoSrc = membro.foto || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ccc"%3E%3Cpath d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/%3E%3C/svg%3E';
+        const card = document.createElement('div');
+        card.className = 'membro-card';
+        card.innerHTML = `
+          <div class="membro-resumo" data-id="${membro.id}">
+            <img class="membro-foto" src="${fotoSrc}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"%23ccc\"%3E%3Cpath d=\"M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\"/%3E%3C/svg%3E'">
+            <span class="membro-nome">${escapeHtml(membro.nome)} <span class="status-bolinha ${bolinhaClass}"></span></span>
+          </div>
+          <div class="membro-detalhes" id="detalhes-${membro.id}">
+            <p><strong>CPF:</strong> ${membro.cpf}</p>
+            <p><strong>Telefone:</strong> ${membro.telefone}</p>
+            <p><strong>Endereço:</strong> ${membro.endereco}</p>
+            <p><strong>Gênero:</strong> ${membro.genero}</p>
+            <p><strong>Nascimento:</strong> ${formatarDataBR(membro.nascimento)}</p>
+            <p><strong>Batismo:</strong> ${formatarDataBR(membro.batismo)}</p>
+            <p><strong>Estado Civil:</strong> ${membro.estadoCivil}</p>
+            <p><strong>Cargo:</strong> ${membro.cargo}</p>
+            <p><strong>Status:</strong> ${membro.status}</p>
+          </div>
+          <div class="acoes-membro">
+            <button class="btn-editar-membro" data-id="${membro.id}"><i class="fas fa-edit"></i> Editar</button>
+            <button class="btn-excluir-membro" data-id="${membro.id}"><i class="fas fa-trash-alt"></i> Excluir</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      
+      document.querySelectorAll('.membro-resumo').forEach(el => {
+        el.addEventListener('click', (e) => {
+          const id = el.getAttribute('data-id');
+          const detalhes = document.getElementById(`detalhes-${id}`);
+          detalhes.style.display = detalhes.style.display === 'block' ? 'none' : 'block';
+        });
+      });
+      
+      document.querySelectorAll('.btn-editar-membro').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = parseInt(btn.getAttribute('data-id'));
+          const membro = JSON.parse(localStorage.getItem('membros_igreja')).find(m => m.id === id);
+          if (membro) {
+            carregarMembroParaEdicao(membro);
+            modalMembros.classList.remove('active');
+            document.getElementById('modalCadastro').classList.add('active');
+          }
+        });
+      });
+      
+      document.querySelectorAll('.btn-excluir-membro').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = parseInt(btn.getAttribute('data-id'));
+          pendingDeleteId = id;
+          confirmModal.style.display = 'flex';
+        });
+      });
+    }
+    
+    filtroTodos.addEventListener('click', () => {
+      filtroAtual = 'todos';
+      atualizarFiltro();
+      renderizarListaMembros();
+    });
+    filtroAtivos.addEventListener('click', () => {
+      filtroAtual = 'ativos';
+      atualizarFiltro();
+      renderizarListaMembros();
+    });
+    filtroInativos.addEventListener('click', () => {
+      filtroAtual = 'inativos';
+      atualizarFiltro();
+      renderizarListaMembros();
+    });
+    
+    btnMembros.addEventListener('click', () => {
+      modalMembros.classList.add('active');
+      renderizarListaMembros();
+    });
+    fecharMembros.addEventListener('click', () => modalMembros.classList.remove('active'));
+    modalMembros.addEventListener('click', (e) => { if (e.target === modalMembros) modalMembros.classList.remove('active'); });
+    confirmModal.addEventListener('click', (e) => { if (e.target === confirmModal) fecharConfirmModal(); });
+    
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+      });
+    }
+    function formatarDataBR(dataStr) {
+      if (!dataStr) return '';
+      const [ano, mes, dia] = dataStr.split('-');
+      return `${dia}/${mes}/${ano}`;
+    }
+  })();
+</script>
+<!-- ========== MODAL OFERTA (FIXO: FORMULÁRIO, ROLÁVEL: LISTA) ========== -->
+<style>
+  .mes-item {
+    background: #f8fafc;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    border: 1px solid #e2edf2;
+    overflow: hidden;
+  }
+  .mes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    cursor: pointer;
+    background: #ffffff;
+    font-weight: bold;
+    color: #0a2540;
+  }
+  .mes-header:hover { background: #f1f5f9; }
+  .mes-lancamentos {
+    display: none;
+    padding: 12px 16px;
+    border-top: 1px solid #e2edf2;
+    background: #ffffff;
+  }
+  .lancamento-item {
+    margin-bottom: 8px;
+    border-bottom: 1px dashed #eef2f6;
+    padding-bottom: 6px;
+  }
+  .lancamento-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .lancamento-dados {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .lancamento-data { color: #4a627a; min-width: 90px; }
+  .lancamento-valor { font-weight: bold; color: #01875f; }
+  .lancamento-acoes {
+    display: flex;
+    gap: 8px;
+  }
+  .lancamento-acoes button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-weight: bold;
+  }
+  .btn-editar {
+    background: #e0f2e9;
+    color: #01875f;
+  }
+  .lancamento-edicao {
+    margin-top: 8px;
+    padding: 8px;
+    background: #fff;
+    border-radius: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-end;
+    border: 1px solid #e2edf2;
+  }
+  .lancamento-edicao input {
+    padding: 6px 10px;
+    border-radius: 20px;
+    border: 1px solid #cbd5e1;
+    font-size: 13px;
+    flex: 1;
+  }
+  .lancamento-edicao button {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+  }
+  .btn-salvar-edicao {
+    background: #01875f;
+    color: white;
+  }
+  .btn-cancelar-edicao {
+    background: #eef2f6;
+    color: #1e2f3e;
+  }
+  .total-mes {
+    margin-top: 12px;
+    text-align: right;
+    font-weight: bold;
+    color: #0a2540;
+    border-top: 1px solid #e2edf2;
+    padding-top: 8px;
+  }
+
+  /* NOVOS ESTILOS PARA FORMULÁRIO FIXO E LISTA ROLÁVEL */
+  .modal-container {
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh;
+  }
+  .formulario-fixo {
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 10;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2edf2;
+    margin-bottom: 8px;
+  }
+  .lista-rolavel {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .lista-rolavel::-webkit-scrollbar {
+    width: 6px;
+  }
+  .lista-rolavel::-webkit-scrollbar-track {
+    background: #e2edf2;
+    border-radius: 10px;
+  }
+  .lista-rolavel::-webkit-scrollbar-thumb {
+    background: #0a2540;
+    border-radius: 10px;
+  }
+</style>
+
+<div id="modalOferta" class="modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h3><i class="fas fa-gift"></i> Ofertas</h3>
+      <button class="btn-fechar" id="fecharOfertaModal">&times;</button>
+    </div>
+    <!-- Área fixa: formulário de registro -->
+    <div class="formulario-fixo">
+      <div class="input-group"><label><i class="fas fa-calendar-day"></i> Data</label><input type="date" id="dataOferta"></div>
+      <div class="input-group"><label><i class="fas fa-money-bill-wave"></i> Valor (R$)</label><input type="text" id="valorOferta" placeholder="0,00"></div>
+      <button class="btn-salvar-modal" id="salvarOfertaBtn">Registrar Oferta</button>
+    </div>
+    <!-- Área rolável: lista de ofertas -->
+    <div id="listaOfertas" class="lista-rolavel" style="margin-top: 8px;"></div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+
+    // ----- ATUALIZAÇÃO DOS DADOS ANTIGOS (compatibilidade) -----
+    let ofertasRaw = localStorage.getItem('ofertas');
+    if (ofertasRaw) {
+      let ofertas = JSON.parse(ofertasRaw);
+      let precisaAtualizar = false;
+      ofertas = ofertas.map(item => {
+        // Se não tiver os campos 'ano' e 'mesNum' (ou 'chave'), adiciona
+        if (item.ano === undefined || item.mesNum === undefined) {
+          precisaAtualizar = true;
+          const [ano, mes, dia] = item.data.split('-');
+          const anoNum = parseInt(ano, 10);
+          const mesNum = parseInt(mes, 10);
+          return {
+            ...item,
+            ano: anoNum,
+            mesNum: mesNum,
+            chave: `${anoNum}-${mesNum}`,
+            nomeExibicao: `${meses[mesNum-1]} ${anoNum}`
+          };
+        }
+        return item;
+      });
+      if (precisaAtualizar) {
+        localStorage.setItem('ofertas', JSON.stringify(ofertas));
+      }
+    } else {
+      localStorage.setItem('ofertas', JSON.stringify([]));
+    }
+    // ------------------------------------------------
+
+    function formatarMoeda(valor) {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+    function extrairNumero(str) {
+      if (!str) return 0;
+      let limpo = str.replace(/[R$\s]/g, '').replace(/\./g, '').replace(',', '.');
+      return parseFloat(limpo) || 0;
+    }
+    function formatarDataBR(dataStr) {
+      if (!dataStr) return '';
+      const [ano, mes, dia] = dataStr.split('-');
+      return `${dia}/${mes}/${ano}`;
+    }
+    function exibirMensagem(texto, erro = false) {
+      if (typeof mostrarToast === 'function') {
+        mostrarToast(texto, erro);
+      } else {
+        alert(texto);
+      }
+    }
+
+    // Extrai ano e mês da string YYYY-MM-DD sem usar Date (sem timezone)
+    function extrairAnoMes(dataStr) {
+      const partes = dataStr.split('-');
+      if (partes.length !== 3) return null;
+      const ano = parseInt(partes[0], 10);
+      const mesNum = parseInt(partes[1], 10);
+      return { ano, mesNum };
+    }
+
+    // Máscara do campo de registro
+    const inputValor = document.getElementById('valorOferta');
+    if (inputValor) {
+      inputValor.addEventListener('input', function(e) {
+        let v = this.value.replace(/\D/g, '');
+        v = (parseInt(v || 0) / 100).toFixed(2).replace('.', ',');
+        v = v.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        this.value = 'R$ ' + v;
+      });
+    }
+
+    // Salvar nova oferta
+    document.getElementById('salvarOfertaBtn').addEventListener('click', () => {
+      const data = document.getElementById('dataOferta').value;
+      const valorStr = document.getElementById('valorOferta').value;
+      if (!data) { exibirMensagem('❌ Informe a data.', true); return; }
+      const valor = extrairNumero(valorStr);
+      if (valor === 0) { exibirMensagem('❌ Valor inválido.', true); return; }
+
+      const { ano, mesNum } = extrairAnoMes(data);
+      if (!ano) { exibirMensagem('❌ Data inválida.', true); return; }
+      const nomeExibicao = `${meses[mesNum-1]} ${ano}`;
+      const chave = `${ano}-${mesNum}`;
+
+      const lista = JSON.parse(localStorage.getItem('ofertas'));
+      lista.push({ data, valor, ano, mesNum, chave, nomeExibicao });
+      localStorage.setItem('ofertas', JSON.stringify(lista));
+      document.getElementById('dataOferta').value = '';
+      document.getElementById('valorOferta').value = '';
+      exibirMensagem('✅ Oferta registrada!');
+      renderizarOfertas();
+    });
+
+    function renderizarOfertas() {
+      const container = document.getElementById('listaOfertas');
+      if (!container) return;
+      let lista = JSON.parse(localStorage.getItem('ofertas'));
+      if (lista.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:20px;">Nenhuma oferta registrada.</div>';
+        return;
+      }
+
+      // Agrupar por chave (ano-mês)
+      const grupos = {};
+      lista.forEach((item, idx) => {
+        const chave = item.chave;
+        if (!grupos[chave]) {
+          grupos[chave] = {
+            nome: item.nomeExibicao,
+            ano: item.ano,
+            mesNum: item.mesNum,
+            itens: []
+          };
+        }
+        grupos[chave].itens.push({ ...item, idx });
+      });
+
+      // Ordenar chaves decrescente (ano maior primeiro, depois mês maior)
+      const chavesOrdenadas = Object.keys(grupos).sort((a, b) => {
+        const [anoA, mesA] = a.split('-').map(Number);
+        const [anoB, mesB] = b.split('-').map(Number);
+        if (anoA !== anoB) return anoB - anoA;
+        return mesB - mesA;
+      });
+
+      container.innerHTML = '';
+      chavesOrdenadas.forEach(chave => {
+        const grupo = grupos[chave];
+        const lancamentos = grupo.itens;
+        let totalMes = 0;
+        const itensHtml = lancamentos.map(l => {
+          totalMes += l.valor;
+          const idItem = `oferta-item-${l.idx}`;
+          return `
+            <div class="lancamento-item" data-idx="${l.idx}" id="${idItem}">
+              <div class="lancamento-info">
+                <div class="lancamento-dados">
+                  <span class="lancamento-data">${formatarDataBR(l.data)}</span>
+                  <span class="lancamento-valor" id="valor-${l.idx}">${formatarMoeda(l.valor)}</span>
+                </div>
+                <div class="lancamento-acoes">
+                  <button class="btn-editar" data-idx="${l.idx}">Editar valor</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const div = document.createElement('div');
+        div.className = 'mes-item';
+        div.innerHTML = `
+          <div class="mes-header" data-chave="${chave}">
+            <span><i class="fas fa-folder-open"></i> ${grupo.nome}</span>
+            <span>${formatarMoeda(totalMes)} <i class="fas fa-chevron-down"></i></span>
+          </div>
+          <div class="mes-lancamentos" id="ofertas-${chave}">
+            ${itensHtml}
+            <div class="total-mes">Total: ${formatarMoeda(totalMes)}</div>
+          </div>
+        `;
+        container.appendChild(div);
+        const body = document.getElementById(`ofertas-${chave}`);
+        if (body) body.style.display = 'none';
+      });
+
+      // Expandir/recolher
+      document.querySelectorAll('#listaOfertas .mes-header').forEach(header => {
+        header.addEventListener('click', () => {
+          const chave = header.getAttribute('data-chave');
+          const body = document.getElementById(`ofertas-${chave}`);
+          const icon = header.querySelector('i.fa-chevron-down, i.fa-chevron-up');
+          if (body.style.display === 'none') {
+            body.style.display = 'block';
+            icon.classList.remove('fa-chevron-down');
+            icon.classList.add('fa-chevron-up');
+          } else {
+            body.style.display = 'none';
+            icon.classList.remove('fa-chevron-up');
+            icon.classList.add('fa-chevron-down');
+          }
+        });
+      });
+
+      // Editar valor (inline)
+      document.querySelectorAll('#listaOfertas .btn-editar').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = parseInt(btn.getAttribute('data-idx'));
+          const itemDiv = document.getElementById(`oferta-item-${idx}`);
+          if (!itemDiv) return;
+          if (itemDiv.querySelector('.lancamento-edicao')) return;
+
+          let listaAtual = JSON.parse(localStorage.getItem('ofertas'));
+          const item = listaAtual[idx];
+          if (!item) return;
+
+          const edicaoDiv = document.createElement('div');
+          edicaoDiv.className = 'lancamento-edicao';
+          edicaoDiv.innerHTML = `
+            <input type="text" class="edit-valor" value="${item.valor}" placeholder="Novo valor (ex: 45.50)">
+            <button class="btn-salvar-edicao">Salvar</button>
+            <button class="btn-cancelar-edicao">Cancelar</button>
+          `;
+          const inputEdit = edicaoDiv.querySelector('.edit-valor');
+          inputEdit.addEventListener('input', function() {
+            let v = this.value.replace(/\D/g, '');
+            v = (parseInt(v || 0) / 100).toFixed(2).replace('.', ',');
+            v = v.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            this.value = 'R$ ' + v;
+          });
+          inputEdit.value = formatarMoeda(item.valor).replace('R$ ', '');
+          inputEdit.dispatchEvent(new Event('input'));
+
+          itemDiv.appendChild(edicaoDiv);
+
+          edicaoDiv.querySelector('.btn-salvar-edicao').addEventListener('click', () => {
+            const novoValorStr = edicaoDiv.querySelector('.edit-valor').value;
+            const novoValor = extrairNumero(novoValorStr);
+            if (novoValor === 0) {
+              exibirMensagem('❌ Valor inválido.', true);
+              return;
+            }
+            item.valor = novoValor;
+            listaAtual[idx] = item;
+            localStorage.setItem('ofertas', JSON.stringify(listaAtual));
+            exibirMensagem('✅ Oferta alterada com sucesso!');
+            renderizarOfertas();
+          });
+
+          edicaoDiv.querySelector('.btn-cancelar-edicao').addEventListener('click', () => {
+            edicaoDiv.remove();
+          });
+        });
+      });
+    }
+
+    // Abrir/fechar modal
+    const modalOferta = document.getElementById('modalOferta');
+    const fecharBtn = document.getElementById('fecharOfertaModal');
+    let btnOfertaMenu = document.getElementById('btnAbrirOferta');
+    if (!btnOfertaMenu) {
+      const botoes = document.querySelectorAll('.menu-grid .menu-item');
+      if (botoes.length >= 4) btnOfertaMenu = botoes[3];
+    }
+    if (btnOfertaMenu) {
+      btnOfertaMenu.addEventListener('click', () => {
+        modalOferta.classList.add('active');
+        renderizarOfertas();
+      });
+    }
+    if (fecharBtn) fecharBtn.addEventListener('click', () => modalOferta.classList.remove('active'));
+    modalOferta.addEventListener('click', (e) => { if (e.target === modalOferta) modalOferta.classList.remove('active'); });
+  })();
+</script>
+<!-- ========== MODAL DESPESA (FIXO: FORMULÁRIO, ROLÁVEL: LISTA) ========== -->
+<style>
+  .mes-item {
+    background: #f8fafc;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    border: 1px solid #e2edf2;
+    overflow: hidden;
+  }
+  .mes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    cursor: pointer;
+    background: #ffffff;
+    font-weight: bold;
+    color: #0a2540;
+  }
+  .mes-header:hover { background: #f1f5f9; }
+  .mes-lancamentos {
+    display: none;
+    padding: 12px 16px;
+    border-top: 1px solid #e2edf2;
+    background: #ffffff;
+  }
+  .lancamento-item {
+    margin-bottom: 8px;
+    border-bottom: 1px dashed #eef2f6;
+    padding-bottom: 6px;
+  }
+  .lancamento-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .lancamento-dados {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .lancamento-data { color: #4a627a; min-width: 90px; }
+  .lancamento-valor { font-weight: bold; color: #01875f; }
+  .lancamento-desc { color: #64748b; font-size: 12px; margin-top: 4px; }
+  .lancamento-acoes {
+    display: flex;
+    gap: 8px;
+  }
+  .lancamento-acoes button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-weight: bold;
+  }
+  .btn-editar {
+    background: #e0f2e9;
+    color: #01875f;
+  }
+  .lancamento-edicao {
+    margin-top: 8px;
+    padding: 8px;
+    background: #fff;
+    border-radius: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-end;
+    border: 1px solid #e2edf2;
+  }
+  .lancamento-edicao input {
+    padding: 6px 10px;
+    border-radius: 20px;
+    border: 1px solid #cbd5e1;
+    font-size: 13px;
+    flex: 1;
+  }
+  .lancamento-edicao button {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+  }
+  .btn-salvar-edicao {
+    background: #01875f;
+    color: white;
+  }
+  .btn-cancelar-edicao {
+    background: #eef2f6;
+    color: #1e2f3e;
+  }
+  .total-mes {
+    margin-top: 12px;
+    text-align: right;
+    font-weight: bold;
+    color: #0a2540;
+    border-top: 1px solid #e2edf2;
+    padding-top: 8px;
+  }
+
+  /* NOVOS ESTILOS PARA FORMULÁRIO FIXO E LISTA ROLÁVEL */
+  .modal-container {
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh; /* altura máxima do modal */
+  }
+  .formulario-fixo {
+    flex-shrink: 0; /* não encolhe */
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 10;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2edf2;
+    margin-bottom: 8px;
+  }
+  .lista-rolavel {
+    flex: 1;
+    overflow-y: auto;  /* rolagem vertical */
+    padding-right: 4px;
+  }
+  .lista-rolavel::-webkit-scrollbar {
+    width: 6px;
+  }
+  .lista-rolavel::-webkit-scrollbar-track {
+    background: #e2edf2;
+    border-radius: 10px;
+  }
+  .lista-rolavel::-webkit-scrollbar-thumb {
+    background: #0a2540;
+    border-radius: 10px;
+  }
+</style>
+
+<div id="modalDespesa" class="modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h3><i class="fas fa-receipt"></i> Despesas</h3>
+      <button class="btn-fechar" id="fecharDespesaModal">&times;</button>
+    </div>
+    <!-- Área fixa: formulário de registro -->
+    <div class="formulario-fixo">
+      <div class="input-group"><label><i class="fas fa-calendar-day"></i> Data</label><input type="date" id="dataDespesa"></div>
+      <div class="input-group"><label><i class="fas fa-tag"></i> Descrição</label><input type="text" id="descDespesa" placeholder="Ex: Conta de luz, material de limpeza"></div>
+      <div class="input-group"><label><i class="fas fa-money-bill-wave"></i> Valor (R$)</label><input type="text" id="valorDespesa" placeholder="0,00"></div>
+      <button class="btn-salvar-modal" id="salvarDespesaBtn">Registrar Despesa</button>
+    </div>
+    <!-- Área rolável: lista de despesas -->
+    <div id="listaDespesas" class="lista-rolavel"></div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+
+    // ----- ATUALIZAÇÃO DOS DADOS ANTIGOS (compatibilidade) -----
+    let despesasRaw = localStorage.getItem('despesas');
+    if (despesasRaw) {
+      let despesas = JSON.parse(despesasRaw);
+      let precisaAtualizar = false;
+      despesas = despesas.map(item => {
+        // Se não tiver os campos 'ano' e 'mesNum' (ou 'chave'), adiciona
+        if (item.ano === undefined || item.mesNum === undefined) {
+          precisaAtualizar = true;
+          const [ano, mes, dia] = item.data.split('-');
+          const anoNum = parseInt(ano, 10);
+          const mesNum = parseInt(mes, 10);
+          return {
+            ...item,
+            ano: anoNum,
+            mesNum: mesNum,
+            chave: `${anoNum}-${mesNum}`,
+            nomeExibicao: `${meses[mesNum-1]} ${anoNum}`
+          };
+        }
+        return item;
+      });
+      if (precisaAtualizar) {
+        localStorage.setItem('despesas', JSON.stringify(despesas));
+      }
+    } else {
+      localStorage.setItem('despesas', JSON.stringify([]));
+    }
+    // ------------------------------------------------
+
+    function formatarMoeda(valor) {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+    function extrairNumero(str) {
+      if (!str) return 0;
+      let limpo = str.replace(/[R$\s]/g, '').replace(/\./g, '').replace(',', '.');
+      return parseFloat(limpo) || 0;
+    }
+    function formatarDataBR(dataStr) {
+      if (!dataStr) return '';
+      const [ano, mes, dia] = dataStr.split('-');
+      return `${dia}/${mes}/${ano}`;
+    }
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+      });
+    }
+    function exibirMensagem(texto, erro = false) {
+      if (typeof mostrarToast === 'function') {
+        mostrarToast(texto, erro);
+      } else {
+        alert(texto);
+      }
+    }
+
+    // Extrai ano e mês da string YYYY-MM-DD sem usar Date (sem timezone)
+    function extrairAnoMes(dataStr) {
+      const partes = dataStr.split('-');
+      if (partes.length !== 3) return null;
+      const ano = parseInt(partes[0], 10);
+      const mesNum = parseInt(partes[1], 10);
+      return { ano, mesNum };
+    }
+
+    // Máscara do campo de registro
+    const inputValor = document.getElementById('valorDespesa');
+    if (inputValor) {
+      inputValor.addEventListener('input', function(e) {
+        let v = this.value.replace(/\D/g, '');
+        v = (parseInt(v || 0) / 100).toFixed(2).replace('.', ',');
+        v = v.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        this.value = 'R$ ' + v;
+      });
+    }
+
+    // Salvar nova despesa
+    document.getElementById('salvarDespesaBtn').addEventListener('click', () => {
+      const data = document.getElementById('dataDespesa').value;
+      const descricao = document.getElementById('descDespesa').value.trim();
+      const valorStr = document.getElementById('valorDespesa').value;
+      if (!data) { exibirMensagem('❌ Informe a data.', true); return; }
+      if (!descricao) { exibirMensagem('❌ Informe a descrição.', true); return; }
+      const valor = extrairNumero(valorStr);
+      if (valor === 0) { exibirMensagem('❌ Valor inválido.', true); return; }
+
+      const { ano, mesNum } = extrairAnoMes(data);
+      if (!ano) { exibirMensagem('❌ Data inválida.', true); return; }
+      const nomeExibicao = `${meses[mesNum-1]} ${ano}`;
+      const chave = `${ano}-${mesNum}`;
+
+      const lista = JSON.parse(localStorage.getItem('despesas'));
+      lista.push({ data, valor, descricao, ano, mesNum, chave, nomeExibicao });
+      localStorage.setItem('despesas', JSON.stringify(lista));
+      document.getElementById('dataDespesa').value = '';
+      document.getElementById('descDespesa').value = '';
+      document.getElementById('valorDespesa').value = '';
+      exibirMensagem('✅ Despesa registrada!');
+      renderizarDespesas();
+    });
+
+    function renderizarDespesas() {
+      const container = document.getElementById('listaDespesas');
+      if (!container) return;
+      let lista = JSON.parse(localStorage.getItem('despesas'));
+      if (lista.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:20px;">Nenhuma despesa registrada.</div>';
+        return;
+      }
+
+      // Agrupar por chave (ano-mês)
+      const grupos = {};
+      lista.forEach((item, idx) => {
+        const chave = item.chave;
+        if (!grupos[chave]) {
+          grupos[chave] = {
+            nome: item.nomeExibicao,
+            ano: item.ano,
+            mesNum: item.mesNum,
+            itens: []
+          };
+        }
+        grupos[chave].itens.push({ ...item, idx });
+      });
+
+      // Ordenar chaves decrescente (ano maior primeiro, depois mês maior)
+      const chavesOrdenadas = Object.keys(grupos).sort((a, b) => {
+        const [anoA, mesA] = a.split('-').map(Number);
+        const [anoB, mesB] = b.split('-').map(Number);
+        if (anoA !== anoB) return anoB - anoA;
+        return mesB - mesA;
+      });
+
+      container.innerHTML = '';
+      chavesOrdenadas.forEach(chave => {
+        const grupo = grupos[chave];
+        const lancamentos = grupo.itens;
+        let totalMes = 0;
+        const itensHtml = lancamentos.map(l => {
+          totalMes += l.valor;
+          const idItem = `despesa-item-${l.idx}`;
+          return `
+            <div class="lancamento-item" data-idx="${l.idx}" id="${idItem}">
+              <div class="lancamento-info">
+                <div class="lancamento-dados">
+                  <span class="lancamento-data">${formatarDataBR(l.data)}</span>
+                  <span class="lancamento-valor">${formatarMoeda(l.valor)}</span>
+                  <div class="lancamento-desc">${escapeHtml(l.descricao)}</div>
+                </div>
+                <div class="lancamento-acoes">
+                  <button class="btn-editar" data-idx="${l.idx}">Editar valor</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const div = document.createElement('div');
+        div.className = 'mes-item';
+        div.innerHTML = `
+          <div class="mes-header" data-chave="${chave}">
+            <span><i class="fas fa-folder-open"></i> ${grupo.nome}</span>
+            <span>${formatarMoeda(totalMes)} <i class="fas fa-chevron-down"></i></span>
+          </div>
+          <div class="mes-lancamentos" id="despesas-${chave}">
+            ${itensHtml}
+            <div class="total-mes">Total: ${formatarMoeda(totalMes)}</div>
+          </div>
+        `;
+        container.appendChild(div);
+        const body = document.getElementById(`despesas-${chave}`);
+        if (body) body.style.display = 'none';
+      });
+
+      // Expandir/recolher
+      document.querySelectorAll('#listaDespesas .mes-header').forEach(header => {
+        header.addEventListener('click', () => {
+          const chave = header.getAttribute('data-chave');
+          const body = document.getElementById(`despesas-${chave}`);
+          const icon = header.querySelector('i.fa-chevron-down, i.fa-chevron-up');
+          if (body.style.display === 'none') {
+            body.style.display = 'block';
+            icon.classList.remove('fa-chevron-down');
+            icon.classList.add('fa-chevron-up');
+          } else {
+            body.style.display = 'none';
+            icon.classList.remove('fa-chevron-up');
+            icon.classList.add('fa-chevron-down');
+          }
+        });
+      });
+
+      // Editar valor (inline)
+      document.querySelectorAll('#listaDespesas .btn-editar').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = parseInt(btn.getAttribute('data-idx'));
+          const itemDiv = document.getElementById(`despesa-item-${idx}`);
+          if (!itemDiv) return;
+          if (itemDiv.querySelector('.lancamento-edicao')) return;
+
+          let listaAtual = JSON.parse(localStorage.getItem('despesas'));
+          const item = listaAtual[idx];
+          if (!item) return;
+
+          const edicaoDiv = document.createElement('div');
+          edicaoDiv.className = 'lancamento-edicao';
+          edicaoDiv.innerHTML = `
+            <input type="text" class="edit-valor" value="${item.valor}" placeholder="Novo valor (ex: 45.50)">
+            <button class="btn-salvar-edicao">Salvar</button>
+            <button class="btn-cancelar-edicao">Cancelar</button>
+          `;
+          const inputEdit = edicaoDiv.querySelector('.edit-valor');
+          inputEdit.addEventListener('input', function() {
+            let v = this.value.replace(/\D/g, '');
+            v = (parseInt(v || 0) / 100).toFixed(2).replace('.', ',');
+            v = v.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            this.value = 'R$ ' + v;
+          });
+          inputEdit.value = formatarMoeda(item.valor).replace('R$ ', '');
+          inputEdit.dispatchEvent(new Event('input'));
+
+          itemDiv.appendChild(edicaoDiv);
+
+          edicaoDiv.querySelector('.btn-salvar-edicao').addEventListener('click', () => {
+            const novoValorStr = edicaoDiv.querySelector('.edit-valor').value;
+            const novoValor = extrairNumero(novoValorStr);
+            if (novoValor === 0) {
+              exibirMensagem('❌ Valor inválido.', true);
+              return;
+            }
+            item.valor = novoValor;
+            listaAtual[idx] = item;
+            localStorage.setItem('despesas', JSON.stringify(listaAtual));
+            exibirMensagem('✅ Despesa alterada com sucesso!');
+            renderizarDespesas();
+          });
+
+          edicaoDiv.querySelector('.btn-cancelar-edicao').addEventListener('click', () => {
+            edicaoDiv.remove();
+          });
+        });
+      });
+    }
+
+    // Abrir/fechar modal
+    const modalDespesa = document.getElementById('modalDespesa');
+    const fecharBtn = document.getElementById('fecharDespesaModal');
+    let btnDespesaMenu = document.getElementById('btnAbrirDespesa');
+    if (!btnDespesaMenu) {
+      const botoes = document.querySelectorAll('.menu-grid .menu-item');
+      if (botoes.length >= 5) btnDespesaMenu = botoes[4];
+    }
+    if (btnDespesaMenu) {
+      btnDespesaMenu.addEventListener('click', () => {
+        modalDespesa.classList.add('active');
+        renderizarDespesas();
+      });
+    }
+    if (fecharBtn) fecharBtn.addEventListener('click', () => modalDespesa.classList.remove('active'));
+    modalDespesa.addEventListener('click', (e) => { if (e.target === modalDespesa) modalDespesa.classList.remove('active'); });
+  })();
+</script>
+<!-- ========== MODAL DÍZIMO (FIXO: FORMULÁRIO, ROLÁVEL: LISTA) ========== -->
+<style>
+  /* Estilos gerais do modal (já existentes) */
+  .mes-item {
+    background: #f8fafc;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    border: 1px solid #e2edf2;
+    overflow: hidden;
+  }
+  .mes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    cursor: pointer;
+    background: #ffffff;
+    font-weight: bold;
+    color: #0a2540;
+  }
+  .mes-header:hover { background: #f1f5f9; }
+  .mes-lancamentos {
+    display: none;
+    padding: 12px 16px;
+    border-top: 1px solid #e2edf2;
+    background: #ffffff;
+  }
+  .lancamento-item {
+    margin-bottom: 8px;
+    border-bottom: 1px dashed #eef2f6;
+    padding-bottom: 6px;
+  }
+  .lancamento-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .lancamento-dados {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .lancamento-data { color: #4a627a; min-width: 90px; }
+  .lancamento-valor { font-weight: bold; color: #01875f; }
+  .lancamento-acoes {
+    display: flex;
+    gap: 8px;
+  }
+  .lancamento-acoes button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-weight: bold;
+  }
+  .btn-editar {
+    background: #e0f2e9;
+    color: #01875f;
+  }
+  .lancamento-edicao {
+    margin-top: 8px;
+    padding: 8px;
+    background: #fff;
+    border-radius: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-end;
+    border: 1px solid #e2edf2;
+  }
+  .lancamento-edicao input {
+    padding: 6px 10px;
+    border-radius: 20px;
+    border: 1px solid #cbd5e1;
+    font-size: 13px;
+    flex: 1;
+  }
+  .lancamento-edicao button {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+  }
+  .btn-salvar-edicao {
+    background: #01875f;
+    color: white;
+  }
+  .btn-cancelar-edicao {
+    background: #eef2f6;
+    color: #1e2f3e;
+  }
+  .total-mes {
+    margin-top: 12px;
+    text-align: right;
+    font-weight: bold;
+    color: #0a2540;
+    border-top: 1px solid #e2edf2;
+    padding-top: 8px;
+  }
+
+  /* NOVOS ESTILOS PARA FORMULÁRIO FIXO E LISTA ROLÁVEL */
+  .modal-container {
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh; /* altura máxima do modal */
+  }
+  .formulario-fixo {
+    flex-shrink: 0; /* não encolhe */
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 10;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2edf2;
+    margin-bottom: 8px;
+  }
+  .lista-rolavel {
+    flex: 1;
+    overflow-y: auto;  /* rolagem vertical */
+    padding-right: 4px;
+  }
+  .lista-rolavel::-webkit-scrollbar {
+    width: 6px;
+  }
+  .lista-rolavel::-webkit-scrollbar-track {
+    background: #e2edf2;
+    border-radius: 10px;
+  }
+  .lista-rolavel::-webkit-scrollbar-thumb {
+    background: #0a2540;
+    border-radius: 10px;
+  }
+</style>
+
+<div id="modalDizimo" class="modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h3><i class="fas fa-hand-holding-heart"></i> Dízimos</h3>
+      <button class="btn-fechar" id="fecharDizimoModal">&times;</button>
+    </div>
+    <!-- Área fixa: formulário de registro -->
+    <div class="formulario-fixo">
+      <div class="input-group"><label><i class="fas fa-calendar-day"></i> Data</label><input type="date" id="dataDizimo"></div>
+      <div class="input-group"><label><i class="fas fa-money-bill-wave"></i> Valor (R$)</label><input type="text" id="valorDizimo" placeholder="0,00"></div>
+      <button class="btn-salvar-modal" id="salvarDizimoBtn">Registrar Dízimo</button>
+    </div>
+    <!-- Área rolável: lista de dízimos -->
+    <div id="listaDizimos" class="lista-rolavel" style="margin-top: 8px;"></div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+
+    // ----- ATUALIZAÇÃO DOS DADOS ANTIGOS (compatibilidade) -----
+    let dizimosRaw = localStorage.getItem('dizimos');
+    if (dizimosRaw) {
+      let dizimos = JSON.parse(dizimosRaw);
+      let precisaAtualizar = false;
+      dizimos = dizimos.map(item => {
+        // Se não tiver os campos 'ano' e 'mesNum' (ou 'chave'), adiciona
+        if (item.ano === undefined || item.mesNum === undefined) {
+          precisaAtualizar = true;
+          const [ano, mes, dia] = item.data.split('-');
+          const anoNum = parseInt(ano, 10);
+          const mesNum = parseInt(mes, 10);
+          return {
+            ...item,
+            ano: anoNum,
+            mesNum: mesNum,
+            chave: `${anoNum}-${mesNum}`,
+            nomeExibicao: `${meses[mesNum-1]} ${anoNum}`
+          };
+        }
+        return item;
+      });
+      if (precisaAtualizar) {
+        localStorage.setItem('dizimos', JSON.stringify(dizimos));
+      }
+    } else {
+      localStorage.setItem('dizimos', JSON.stringify([]));
+    }
+    // ------------------------------------------------
+
+    function formatarMoeda(valor) {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+    function extrairNumero(str) {
+      if (!str) return 0;
+      let limpo = str.replace(/[R$\s]/g, '').replace(/\./g, '').replace(',', '.');
+      return parseFloat(limpo) || 0;
+    }
+    function formatarDataBR(dataStr) {
+      if (!dataStr) return '';
+      const [ano, mes, dia] = dataStr.split('-');
+      return `${dia}/${mes}/${ano}`;
+    }
+    function exibirMensagem(texto, erro = false) {
+      if (typeof mostrarToast === 'function') {
+        mostrarToast(texto, erro);
+      } else {
+        alert(texto);
+      }
+    }
+
+    // Extrai ano e mês da string YYYY-MM-DD sem usar Date (sem timezone)
+    function extrairAnoMes(dataStr) {
+      const partes = dataStr.split('-');
+      if (partes.length !== 3) return null;
+      const ano = parseInt(partes[0], 10);
+      const mesNum = parseInt(partes[1], 10);
+      return { ano, mesNum };
+    }
+
+    // Máscara do campo de registro
+    const inputValor = document.getElementById('valorDizimo');
+    if (inputValor) {
+      inputValor.addEventListener('input', function(e) {
+        let v = this.value.replace(/\D/g, '');
+        v = (parseInt(v || 0) / 100).toFixed(2).replace('.', ',');
+        v = v.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        this.value = 'R$ ' + v;
+      });
+    }
+
+    // Salvar novo dízimo
+    document.getElementById('salvarDizimoBtn').addEventListener('click', () => {
+      const data = document.getElementById('dataDizimo').value;
+      const valorStr = document.getElementById('valorDizimo').value;
+      if (!data) { exibirMensagem('❌ Informe a data.', true); return; }
+      const valor = extrairNumero(valorStr);
+      if (valor === 0) { exibirMensagem('❌ Valor inválido.', true); return; }
+
+      const { ano, mesNum } = extrairAnoMes(data);
+      if (!ano) { exibirMensagem('❌ Data inválida.', true); return; }
+      const nomeExibicao = `${meses[mesNum-1]} ${ano}`;
+      const chave = `${ano}-${mesNum}`;
+
+      const lista = JSON.parse(localStorage.getItem('dizimos'));
+      lista.push({ data, valor, ano, mesNum, chave, nomeExibicao });
+      localStorage.setItem('dizimos', JSON.stringify(lista));
+      document.getElementById('dataDizimo').value = '';
+      document.getElementById('valorDizimo').value = '';
+      exibirMensagem('✅ Dízimo registrado!');
+      renderizarDizimos();
+    });
+
+    function renderizarDizimos() {
+      const container = document.getElementById('listaDizimos');
+      if (!container) return;
+      let lista = JSON.parse(localStorage.getItem('dizimos'));
+      if (lista.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:20px;">Nenhum dízimo registrado.</div>';
+        return;
+      }
+
+      // Agrupar por chave (ano-mês)
+      const grupos = {};
+      lista.forEach((item, idx) => {
+        const chave = item.chave;
+        if (!grupos[chave]) {
+          grupos[chave] = {
+            nome: item.nomeExibicao,
+            ano: item.ano,
+            mesNum: item.mesNum,
+            itens: []
+          };
+        }
+        grupos[chave].itens.push({ ...item, idx });
+      });
+
+      // Ordenar chaves decrescente (ano maior primeiro, depois mês maior)
+      const chavesOrdenadas = Object.keys(grupos).sort((a, b) => {
+        const [anoA, mesA] = a.split('-').map(Number);
+        const [anoB, mesB] = b.split('-').map(Number);
+        if (anoA !== anoB) return anoB - anoA;
+        return mesB - mesA;
+      });
+
+      container.innerHTML = '';
+      chavesOrdenadas.forEach(chave => {
+        const grupo = grupos[chave];
+        const lancamentos = grupo.itens;
+        let totalMes = 0;
+        const itensHtml = lancamentos.map(l => {
+          totalMes += l.valor;
+          const idItem = `dizimo-item-${l.idx}`;
+          return `
+            <div class="lancamento-item" data-idx="${l.idx}" id="${idItem}">
+              <div class="lancamento-info">
+                <div class="lancamento-dados">
+                  <span class="lancamento-data">${formatarDataBR(l.data)}</span>
+                  <span class="lancamento-valor" id="valor-${l.idx}">${formatarMoeda(l.valor)}</span>
+                </div>
+                <div class="lancamento-acoes">
+                  <button class="btn-editar" data-idx="${l.idx}">Editar valor</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const div = document.createElement('div');
+        div.className = 'mes-item';
+        div.innerHTML = `
+          <div class="mes-header" data-chave="${chave}">
+            <span><i class="fas fa-folder-open"></i> ${grupo.nome}</span>
+            <span>${formatarMoeda(totalMes)} <i class="fas fa-chevron-down"></i></span>
+          </div>
+          <div class="mes-lancamentos" id="dizimos-${chave}">
+            ${itensHtml}
+            <div class="total-mes">Total: ${formatarMoeda(totalMes)}</div>
+          </div>
+        `;
+        container.appendChild(div);
+        const body = document.getElementById(`dizimos-${chave}`);
+        if (body) body.style.display = 'none';
+      });
+
+      // Expandir/recolher
+      document.querySelectorAll('#listaDizimos .mes-header').forEach(header => {
+        header.addEventListener('click', () => {
+          const chave = header.getAttribute('data-chave');
+          const body = document.getElementById(`dizimos-${chave}`);
+          const icon = header.querySelector('i.fa-chevron-down, i.fa-chevron-up');
+          if (body.style.display === 'none') {
+            body.style.display = 'block';
+            icon.classList.remove('fa-chevron-down');
+            icon.classList.add('fa-chevron-up');
+          } else {
+            body.style.display = 'none';
+            icon.classList.remove('fa-chevron-up');
+            icon.classList.add('fa-chevron-down');
+          }
+        });
+      });
+
+      // Editar valor (inline)
+      document.querySelectorAll('#listaDizimos .btn-editar').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = parseInt(btn.getAttribute('data-idx'));
+          const itemDiv = document.getElementById(`dizimo-item-${idx}`);
+          if (!itemDiv) return;
+          if (itemDiv.querySelector('.lancamento-edicao')) return;
+
+          let listaAtual = JSON.parse(localStorage.getItem('dizimos'));
+          const item = listaAtual[idx];
+          if (!item) return;
+
+          const edicaoDiv = document.createElement('div');
+          edicaoDiv.className = 'lancamento-edicao';
+          edicaoDiv.innerHTML = `
+            <input type="text" class="edit-valor" value="${item.valor}" placeholder="Novo valor (ex: 45.50)">
+            <button class="btn-salvar-edicao">Salvar</button>
+            <button class="btn-cancelar-edicao">Cancelar</button>
+          `;
+          const inputEdit = edicaoDiv.querySelector('.edit-valor');
+          inputEdit.addEventListener('input', function() {
+            let v = this.value.replace(/\D/g, '');
+            v = (parseInt(v || 0) / 100).toFixed(2).replace('.', ',');
+            v = v.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            this.value = 'R$ ' + v;
+          });
+          inputEdit.value = formatarMoeda(item.valor).replace('R$ ', '');
+          inputEdit.dispatchEvent(new Event('input'));
+
+          itemDiv.appendChild(edicaoDiv);
+
+          edicaoDiv.querySelector('.btn-salvar-edicao').addEventListener('click', () => {
+            const novoValorStr = edicaoDiv.querySelector('.edit-valor').value;
+            const novoValor = extrairNumero(novoValorStr);
+            if (novoValor === 0) {
+              exibirMensagem('❌ Valor inválido.', true);
+              return;
+            }
+            item.valor = novoValor;
+            listaAtual[idx] = item;
+            localStorage.setItem('dizimos', JSON.stringify(listaAtual));
+            exibirMensagem('✅ Dízimo alterado com sucesso!');
+            renderizarDizimos();
+          });
+
+          edicaoDiv.querySelector('.btn-cancelar-edicao').addEventListener('click', () => {
+            edicaoDiv.remove();
+          });
+        });
+      });
+    }
+
+    // Abrir/fechar modal
+    const modalDizimo = document.getElementById('modalDizimo');
+    const fecharBtn = document.getElementById('fecharDizimoModal');
+    let btnDizimoMenu = document.getElementById('btnAbrirDizimo');
+    if (!btnDizimoMenu) {
+      const botoes = document.querySelectorAll('.menu-grid .menu-item');
+      if (botoes.length >= 3) btnDizimoMenu = botoes[2];
+    }
+    if (btnDizimoMenu) {
+      btnDizimoMenu.addEventListener('click', () => {
+        modalDizimo.classList.add('active');
+        renderizarDizimos();
+      });
+    }
+    if (fecharBtn) fecharBtn.addEventListener('click', () => modalDizimo.classList.remove('active'));
+    modalDizimo.addEventListener('click', (e) => { if (e.target === modalDizimo) modalDizimo.classList.remove('active'); });
+  })();
+</script>
+<!-- ========== MODAL RESUMO (consolida dízimos, ofertas e despesas) ========== -->
+<style>
+  .mes-item {
+    background: #f8fafc;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    border: 1px solid #e2edf2;
+    overflow: hidden;
+  }
+  .mes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    cursor: pointer;
+    background: #ffffff;
+    font-weight: bold;
+    color: #0a2540;
+  }
+  .mes-header:hover { background: #f1f5f9; }
+  .mes-lancamentos {
+    display: none;
+    padding: 12px 16px;
+    border-top: 1px solid #e2edf2;
+    background: #ffffff;
+  }
+  .lancamento-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+    border-bottom: 1px dashed #eef2f6;
+    padding-bottom: 6px;
+  }
+  .lancamento-data { color: #4a627a; }
+  .lancamento-valor { font-weight: bold; color: #01875f; }
+  .total-mes {
+    margin-top: 8px;
+    text-align: right;
+    font-weight: bold;
+    color: #0a2540;
+    border-top: 1px solid #e2edf2;
+    padding-top: 8px;
+  }
+  .resumo-card {
+    background: linear-gradient(135deg, #0a2540, #1f4e6e);
+    color: white;
+    border-radius: 24px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .resumo-linha {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .resumo-destaque {
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.3);
+  }
+
+  /* NOVOS ESTILOS PARA DEIXAR O CARD FIXO E A LISTA ROLÁVEL */
+  .modal-container {
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh; /* altura máxima do modal */
+  }
+  .resumo-fixo {
+    flex-shrink: 0; /* impede que o card encolha */
+    position: sticky;
+    top: 0;
+    background: white; /* fundo para não transparecer o rolamento */
+    z-index: 10;
+    padding-bottom: 8px;
+  }
+  .lista-meses-rolavel {
+    flex: 1;
+    overflow-y: auto;  /* rolagem vertical quando necessário */
+    padding-right: 4px; /* evita que a barra de rolagem encoste no conteúdo */
+  }
+  /* Ajuste para o conteúdo interno não quebrar o layout */
+  .lista-meses-rolavel::-webkit-scrollbar {
+    width: 6px;
+  }
+  .lista-meses-rolavel::-webkit-scrollbar-track {
+    background: #e2edf2;
+    border-radius: 10px;
+  }
+  .lista-meses-rolavel::-webkit-scrollbar-thumb {
+    background: #0a2540;
+    border-radius: 10px;
+  }
+</style>
+
+<!-- MODAL RESUMO -->
+<div id="modalResumo" class="modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h3><i class="fas fa-chart-pie"></i> Resumo Anual</h3>
+      <button class="btn-fechar" id="fecharResumoModal">&times;</button>
+    </div>
+    <!-- Área que vai conter o card fixo + lista rolável -->
+    <div style="display: flex; flex-direction: column; flex: 1; overflow: hidden;">
+      <div id="fixoResumo" class="resumo-fixo"></div>
+      <div id="listaMesesResumo" class="lista-meses-rolavel"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+    
+    if (typeof mostrarToast !== 'function') {
+      window.mostrarToast = function(texto, isError = false) {
+        let toast = document.getElementById('toastCentral');
+        if (!toast) {
+          toast = document.createElement('div');
+          toast.id = 'toastCentral';
+          toast.style.position = 'fixed';
+          toast.style.top = '50%';
+          toast.style.left = '50%';
+          toast.style.transform = 'translate(-50%, -50%)';
+          toast.style.backgroundColor = '#d1fae5';
+          toast.style.color = '#065f46';
+          toast.style.padding = '16px 24px';
+          toast.style.borderRadius = '40px';
+          toast.style.fontWeight = 'bold';
+          toast.style.zIndex = '2000';
+          toast.style.display = 'none';
+          toast.style.boxShadow = '0 10px 25px rgba(0,0,0,0.2)';
+          document.body.appendChild(toast);
+        }
+        toast.textContent = texto;
+        toast.style.display = 'block';
+        if (isError) toast.style.backgroundColor = '#fee2e2';
+        else toast.style.backgroundColor = '#d1fae5';
+        setTimeout(() => { toast.style.display = 'none'; }, 3000);
+      };
+    }
+    
+    function formatarMoeda(valor) {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+    
+    // Função auxiliar para garantir que os dados antigos tenham os campos necessários (ano, mesNum, chave, nomeExibicao)
+    function normalizarLista(lista, nomeStorage) {
+      if (!lista) return [];
+      let precisaAtualizar = false;
+      const normalizada = lista.map(item => {
+        if (item.ano === undefined || item.mesNum === undefined) {
+          precisaAtualizar = true;
+          const partes = item.data.split('-');
+          if (partes.length === 3) {
+            const anoNum = parseInt(partes[0], 10);
+            const mesNum = parseInt(partes[1], 10);
+            return {
+              ...item,
+              ano: anoNum,
+              mesNum: mesNum,
+              chave: `${anoNum}-${mesNum}`,
+              nomeExibicao: `${meses[mesNum-1]} ${anoNum}`
+            };
+          }
+        }
+        return item;
+      });
+      if (precisaAtualizar) {
+        localStorage.setItem(nomeStorage, JSON.stringify(normalizada));
+      }
+      return normalizada;
+    }
+    
+    function atualizarResumo() {
+      // Carregar e normalizar os dados (caso ainda existam registros antigos)
+      let dizimos = normalizarLista(JSON.parse(localStorage.getItem('dizimos')) || [], 'dizimos');
+      let ofertas = normalizarLista(JSON.parse(localStorage.getItem('ofertas')) || [], 'ofertas');
+      let despesas = normalizarLista(JSON.parse(localStorage.getItem('despesas')) || [], 'despesas');
+      
+      let totalD = 0, totalO = 0, totalX = 0;
+      dizimos.forEach(d => totalD += d.valor);
+      ofertas.forEach(o => totalO += o.valor);
+      despesas.forEach(x => totalX += x.valor);
+      const saldoGeral = totalD + totalO - totalX;
+      
+      // Resumo por mês (agrupado por chave ano-mês)
+      const resumoMensal = {}; // chave -> { nomeExibicao, totalD, totalO, totalX, ano, mesNum }
+      function processarItem(item, tipo) {
+        const chave = item.chave;
+        if (!resumoMensal[chave]) {
+          resumoMensal[chave] = {
+            nomeExibicao: item.nomeExibicao,
+            d: 0, o: 0, x: 0,
+            ano: item.ano,
+            mesNum: item.mesNum
+          };
+        }
+        resumoMensal[chave][tipo] += item.valor;
+      }
+      dizimos.forEach(d => processarItem(d, 'd'));
+      ofertas.forEach(o => processarItem(o, 'o'));
+      despesas.forEach(x => processarItem(x, 'x'));
+      
+      // CARD FIXO (parte superior)
+      const htmlCard = `
+        <div class="resumo-card">
+          <div class="resumo-linha"><span>Total Dízimos:</span><span>${formatarMoeda(totalD)}</span></div>
+          <div class="resumo-linha"><span>Total Ofertas:</span><span>${formatarMoeda(totalO)}</span></div>
+          <div class="resumo-linha"><span>Total Despesas:</span><span>${formatarMoeda(totalX)}</span></div>
+          <div class="resumo-destaque"><span>SALDO GERAL:</span><span>${formatarMoeda(saldoGeral)}</span></div>
+        </div>
+        <h4 style="margin: 16px 0 8px;">Resumo por Mês</h4>
+      `;
+      document.getElementById('fixoResumo').innerHTML = htmlCard;
+      
+      // LISTA DOS MESES (rolável) - Ordenação decrescente (ano maior, depois mês maior)
+      const chavesOrdenadas = Object.keys(resumoMensal).sort((a, b) => {
+        const [anoA, mesA] = a.split('-').map(Number);
+        const [anoB, mesB] = b.split('-').map(Number);
+        if (anoA !== anoB) return anoB - anoA;
+        return mesB - mesA;
+      });
+      
+      let htmlMeses = '';
+      chavesOrdenadas.forEach(chave => {
+        const { nomeExibicao, d, o, x } = resumoMensal[chave];
+        const saldoMes = d + o - x;
+        htmlMeses += `
+          <div class="mes-item">
+            <div class="mes-header" data-chave-resumo="${chave}">
+              <span><i class="fas fa-calendar-alt"></i> ${nomeExibicao}</span>
+              <span>Saldo: ${formatarMoeda(saldoMes)} <i class="fas fa-chevron-down"></i></span>
+            </div>
+            <div class="mes-lancamentos" id="resumo-mes-${chave}" style="display:none;">
+              <div class="lancamento-item">Dízimos: ${formatarMoeda(d)}</div>
+              <div class="lancamento-item">Ofertas: ${formatarMoeda(o)}</div>
+              <div class="lancamento-item">Despesas: ${formatarMoeda(x)}</div>
+              <div class="total-mes">Saldo do mês: ${formatarMoeda(saldoMes)}</div>
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('listaMesesResumo').innerHTML = htmlMeses;
+      
+      // Adicionar eventos de clique para expandir/recolher
+      document.querySelectorAll('#listaMesesResumo .mes-header').forEach(header => {
+        header.addEventListener('click', () => {
+          const chave = header.getAttribute('data-chave-resumo');
+          const body = document.getElementById(`resumo-mes-${chave}`);
+          const icon = header.querySelector('i.fa-chevron-down, i.fa-chevron-up');
+          if (body.style.display === 'none') {
+            body.style.display = 'block';
+            icon.classList.remove('fa-chevron-down');
+            icon.classList.add('fa-chevron-up');
+          } else {
+            body.style.display = 'none';
+            icon.classList.remove('fa-chevron-up');
+            icon.classList.add('fa-chevron-down');
+          }
+        });
+      });
+    }
+    
+    const modalResumo = document.getElementById('modalResumo');
+    const fecharBtn = document.getElementById('fecharResumoModal');
+    
+    let btnResumo = document.getElementById('btnAbrirResumo');
+    if (!btnResumo) {
+      const todosBotoes = document.querySelectorAll('.menu-grid .menu-item');
+      if (todosBotoes.length >= 6) {
+        btnResumo = todosBotoes[5];
+      }
+      if (!btnResumo) {
+        document.querySelectorAll('.menu-item span').forEach(span => {
+          if (span.innerText.trim() === 'Resumo Anual') btnResumo = span.parentElement;
+        });
+      }
+    }
+    
+    if (btnResumo) {
+      btnResumo.addEventListener('click', (e) => {
+        e.preventDefault();
+        modalResumo.classList.add('active');
+        atualizarResumo();
+      });
+    } else {
+      console.warn('Botão Resumo não encontrado. Verifique o menu.');
+    }
+    
+    if (fecharBtn) {
+      fecharBtn.addEventListener('click', () => modalResumo.classList.remove('active'));
+    }
+    modalResumo.addEventListener('click', (e) => {
+      if (e.target === modalResumo) modalResumo.classList.remove('active');
+    });
+  })();
+</script>
+<!-- ==================== PALETA DE CORES COMPLETA (COM ÍCONE DO CADEADO) ==================== -->
+<!-- Cole este bloco após a tag </script> do sistema principal -->
+<script>
+  (function() {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+
+    function init() {
+      // Ícone da paleta no botão "Resumo Anual"
+      const menuItems = document.querySelectorAll('.menu-grid .menu-item');
+      const botaoResumo = menuItems[menuItems.length - 1];
+      let iconPaleta = document.getElementById('paleta-icon');
+      if (botaoResumo && !iconPaleta) {
+        iconPaleta = document.createElement('i');
+        iconPaleta.id = 'paleta-icon';
+        iconPaleta.className = 'fas fa-palette';
+        iconPaleta.style.cssText = 'position: absolute; bottom: 6px; right: 8px; font-size: 24px; cursor: pointer; color: #ffffff; transition: transform 0.2s; z-index: 10;';
+        iconPaleta.addEventListener('mouseenter', () => iconPaleta.style.transform = 'scale(1.1)');
+        iconPaleta.addEventListener('mouseleave', () => iconPaleta.style.transform = 'scale(1)');
+        iconPaleta.addEventListener('click', (e) => e.stopPropagation());
+        botaoResumo.style.position = 'relative';
+        botaoResumo.appendChild(iconPaleta);
+      }
+
+      // Cria o painel de cores
+      if (!document.getElementById('colorPanel')) {
+        const panel = document.createElement('div');
+        panel.id = 'colorPanel';
+        panel.style.cssText = 'position: fixed; bottom: 20px; right: 20px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); padding: 20px; width: 380px; z-index: 1100; display: none; flex-direction: column; gap: 12px; border: 1px solid #ddd; max-height: 80vh; overflow-y: auto;';
+        panel.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h4 style="margin:0; font-size:16px;">🎨 Personalizar cores</h4>
+            <button id="closePanel" style="background: none; border: none; font-size: 24px; cursor: pointer;">&times;</button>
+          </div>
+          <details><summary style="font-weight:bold; cursor:pointer;">🎨 Ícone da paleta</summary>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Cor do ícone: <input type="color" id="corIconePaleta" style="width:70px;"></label>
+          </details>
+          <details><summary style="font-weight:bold; cursor:pointer;">🏠 Layout principal</summary>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Fundo da página: <input type="color" id="corBgBody" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Fundo do card: <input type="color" id="corCardBg" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Fundo do título: <input type="color" id="corTituloBg" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Texto do título: <input type="color" id="corTituloTexto" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Cor do versículo: <input type="color" id="corVersiculo" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Fundo do subtítulo (líderes): <input type="color" id="corSubtituloBg" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Texto do subtítulo: <input type="color" id="corSubtituloTexto" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Fundo dos botões do menu: <input type="color" id="corMenuBtnBg" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Borda dos botões do menu: <input type="color" id="corMenuBtnBorder" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Borda (hover) dos botões do menu: <input type="color" id="corMenuBtnBorderHover" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Cor dos ícones do menu: <input type="color" id="corIcones" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Texto do menu: <input type="color" id="corTextoMenu" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Fundo dos botões (salvar): <input type="color" id="corBotaoBg" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Texto dos botões (salvar): <input type="color" id="corBotaoTexto" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Bordas dos inputs: <input type="color" id="corBordaInput" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Fundo dos modais: <input type="color" id="corModalBg" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Fundo header do modal: <input type="color" id="corModalHeaderBg" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Texto header do modal: <input type="color" id="corModalTexto" style="width:70px;"></label>
+          </details>
+          <details><summary style="font-weight:bold; cursor:pointer;">🔐 Tela de Login</summary>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Fundo da tela de login: <input type="color" id="corLoginBgBody" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Fundo do card de login: <input type="color" id="corLoginCardBg" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Cor do título do login: <input type="color" id="corLoginTitulo" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Cor dos ícones do login (igreja): <input type="color" id="corLoginIcones" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Cor do ícone do cadeado: <input type="color" id="corLoginCadeado" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Cor dos textos dos campos: <input type="color" id="corLoginLabel" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Fundo dos inputs de login: <input type="color" id="corLoginInputBg" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Borda dos inputs de login: <input type="color" id="corLoginInputBorder" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Fundo do botão de login: <input type="color" id="corLoginBotaoBg" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Texto do botão de login: <input type="color" id="corLoginBotaoText" style="width:70px;"></label>
+            <label style="font-size:13px; display:flex; justify-content:space-between;">Cor do rodapé do login: <input type="color" id="corLoginFooter" style="width:70px;"></label>
+          </details>
+          <button id="resetCores" style="background:#01875f; color:white; border:none; padding:8px; border-radius:30px; cursor:pointer; margin-top:5px; font-weight:bold;">Resetar todas as cores</button>
+        `;
+        document.body.appendChild(panel);
+      }
+
+      const panel = document.getElementById('colorPanel');
+      const closeBtn = document.getElementById('closePanel');
+      const resetBtn = document.getElementById('resetCores');
+
+      const inputs = {
+        iconePaleta: document.getElementById('corIconePaleta'),
+        bgBody: document.getElementById('corBgBody'),
+        cardBg: document.getElementById('corCardBg'),
+        tituloBg: document.getElementById('corTituloBg'),
+        tituloTexto: document.getElementById('corTituloTexto'),
+        versiculo: document.getElementById('corVersiculo'),
+        subtituloBg: document.getElementById('corSubtituloBg'),
+        subtituloTexto: document.getElementById('corSubtituloTexto'),
+        menuBtnBg: document.getElementById('corMenuBtnBg'),
+        menuBtnBorder: document.getElementById('corMenuBtnBorder'),
+        menuBtnBorderHover: document.getElementById('corMenuBtnBorderHover'),
+        icones: document.getElementById('corIcones'),
+        textoMenu: document.getElementById('corTextoMenu'),
+        botaoBg: document.getElementById('corBotaoBg'),
+        botaoTexto: document.getElementById('corBotaoTexto'),
+        bordaInput: document.getElementById('corBordaInput'),
+        modalBg: document.getElementById('corModalBg'),
+        modalHeaderBg: document.getElementById('corModalHeaderBg'),
+        modalTexto: document.getElementById('corModalTexto'),
+        loginBgBody: document.getElementById('corLoginBgBody'),
+        loginCardBg: document.getElementById('corLoginCardBg'),
+        loginTitulo: document.getElementById('corLoginTitulo'),
+        loginIcones: document.getElementById('corLoginIcones'),
+        loginCadeado: document.getElementById('corLoginCadeado'),
+        loginLabel: document.getElementById('corLoginLabel'),
+        loginInputBg: document.getElementById('corLoginInputBg'),
+        loginInputBorder: document.getElementById('corLoginInputBorder'),
+        loginBotaoBg: document.getElementById('corLoginBotaoBg'),
+        loginBotaoText: document.getElementById('corLoginBotaoText'),
+        loginFooter: document.getElementById('corLoginFooter')
+      };
+
+      function aplicarCores(cores) {
+        // Ícone da paleta
+        const iconElement = document.getElementById('paleta-icon');
+        if (iconElement) iconElement.style.color = cores.iconePaleta;
+
+        // Layout principal
+        document.body.style.backgroundColor = cores.bgBody;
+        const card = document.querySelector('.card');
+        if (card) card.style.backgroundColor = cores.cardBg;
+        const tituloElem = document.querySelector('.igreja-titulo');
+        if (tituloElem) {
+          tituloElem.style.backgroundColor = cores.tituloBg;
+          const tituloSpan = tituloElem.querySelector('span');
+          if (tituloSpan) tituloSpan.style.color = cores.tituloTexto;
+          else tituloElem.style.color = cores.tituloTexto;
+        }
+        const versiculoElem = document.querySelector('.versiculo');
+        if (versiculoElem) versiculoElem.style.color = cores.versiculo;
+        const lideresElem = document.querySelector('.lideres');
+        if (lideresElem) {
+          lideresElem.style.backgroundColor = cores.subtituloBg;
+          lideresElem.style.color = cores.subtituloTexto;
+        }
+        const menuItens = document.querySelectorAll('.menu-item');
+        menuItens.forEach(item => {
+          item.style.backgroundColor = cores.menuBtnBg;
+          item.style.borderColor = cores.menuBtnBorder;
+          item.addEventListener('mouseenter', () => item.style.borderColor = cores.menuBtnBorderHover);
+          item.addEventListener('mouseleave', () => item.style.borderColor = cores.menuBtnBorder);
+        });
+        const iconesMenu = document.querySelectorAll('.menu-item i');
+        iconesMenu.forEach(icon => icon.style.color = cores.icones);
+        const textoMenu = document.querySelectorAll('.menu-item span');
+        textoMenu.forEach(txt => txt.style.color = cores.textoMenu);
+        const botoes = document.querySelectorAll('.btn-salvar-modal');
+        botoes.forEach(btn => {
+          btn.style.backgroundColor = cores.botaoBg;
+          btn.style.color = cores.botaoTexto;
+        });
+        const inputsElem = document.querySelectorAll('.input-group input, .input-group select');
+        inputsElem.forEach(inp => inp.style.borderColor = cores.bordaInput);
+        const modais = document.querySelectorAll('.modal-container');
+        modais.forEach(modal => modal.style.backgroundColor = cores.modalBg);
+        const modalHeaders = document.querySelectorAll('.modal-header');
+        modalHeaders.forEach(header => header.style.backgroundColor = cores.modalHeaderBg);
+        const modalTextos = document.querySelectorAll('.modal-header h3');
+        modalTextos.forEach(txt => txt.style.color = cores.modalTexto);
+        let style = document.getElementById('modal-scroll-style');
+        if (!style) {
+          style = document.createElement('style');
+          style.id = 'modal-scroll-style';
+          document.head.appendChild(style);
+        }
+        style.textContent = `.modal-container::-webkit-scrollbar-thumb { background: ${cores.icones} !important; }`;
+
+        // Tela de login
+        const loginOverlay = document.querySelector('.login-overlay');
+        if (loginOverlay) loginOverlay.style.background = cores.loginBgBody;
+        const loginCard = document.querySelector('.login-card');
+        if (loginCard) loginCard.style.backgroundColor = cores.loginCardBg;
+        const loginTituloElem = document.querySelector('.login-card h2');
+        if (loginTituloElem) loginTituloElem.style.color = cores.loginTitulo;
+        const loginIconeIgreja = document.querySelector('.login-card i');
+        if (loginIconeIgreja) loginIconeIgreja.style.color = cores.loginIcones;
+        const loginCadeadoElem = document.querySelector('.login-input-group i, .fa-lock');
+        if (loginCadeadoElem) loginCadeadoElem.style.color = cores.loginCadeado;
+        const loginLabels = document.querySelectorAll('.login-input-group label');
+        loginLabels.forEach(label => label.style.color = cores.loginLabel);
+        const loginInputs = document.querySelectorAll('.login-input-group input');
+        loginInputs.forEach(inp => {
+          inp.style.backgroundColor = cores.loginInputBg;
+          inp.style.borderColor = cores.loginInputBorder;
+        });
+        const loginBtn = document.querySelector('.btn-login');
+        if (loginBtn) {
+          loginBtn.style.backgroundColor = cores.loginBotaoBg;
+          loginBtn.style.color = cores.loginBotaoText;
+        }
+        const loginFooterElem = document.querySelector('.login-footer');
+        if (loginFooterElem) loginFooterElem.style.color = cores.loginFooter;
+      }
+
+      function carregarCores() {
+        const cores = JSON.parse(localStorage.getItem('cores_layout')) || {
+          iconePaleta: '#ffffff',
+          bgBody: '#f5f6f8',
+          cardBg: '#ffffff',
+          tituloBg: '#0a2540',
+          tituloTexto: '#ffffff',
+          versiculo: '#01875f',
+          subtituloBg: '#f0f4fa',
+          subtituloTexto: '#1e2f3e',
+          menuBtnBg: '#ffffff',
+          menuBtnBorder: '#e2e8f0',
+          menuBtnBorderHover: '#01875f',
+          icones: '#01875f',
+          textoMenu: '#01875f',
+          botaoBg: '#01875f',
+          botaoTexto: '#ffffff',
+          bordaInput: '#cbd5e1',
+          modalBg: '#ffffff',
+          modalHeaderBg: '#f5f6f8',
+          modalTexto: '#0a2540',
+          loginBgBody: 'linear-gradient(135deg, #0a2540 0%, #01875f 100%)',
+          loginCardBg: 'rgba(255, 255, 255, 0.95)',
+          loginTitulo: '#0a2540',
+          loginIcones: '#01875f',
+          loginCadeado: '#1e2f3e',
+          loginLabel: '#1e2f3e',
+          loginInputBg: '#ffffff',
+          loginInputBorder: '#cbd5e1',
+          loginBotaoBg: '#01875f',
+          loginBotaoText: '#ffffff',
+          loginFooter: '#94a3b8'
+        };
+        for (let key in inputs) {
+          if (inputs[key]) inputs[key].value = cores[key];
+        }
+        aplicarCores(cores);
+      }
+
+      function salvarCores() {
+        const cores = {};
+        for (let key in inputs) {
+          if (inputs[key]) cores[key] = inputs[key].value;
+        }
+        localStorage.setItem('cores_layout', JSON.stringify(cores));
+        aplicarCores(cores);
+        if (typeof mostrarToast === 'function') {
+          mostrarToast('Cores atualizadas!');
+        } else {
+          alert('Cores atualizadas!');
+        }
+      }
+
+      function resetarCores() {
+        const coresPadrao = {
+          iconePaleta: '#ffffff',
+          bgBody: '#f5f6f8',
+          cardBg: '#ffffff',
+          tituloBg: '#0a2540',
+          tituloTexto: '#ffffff',
+          versiculo: '#01875f',
+          subtituloBg: '#f0f4fa',
+          subtituloTexto: '#1e2f3e',
+          menuBtnBg: '#ffffff',
+          menuBtnBorder: '#e2e8f0',
+          menuBtnBorderHover: '#01875f',
+          icones: '#01875f',
+          textoMenu: '#01875f',
+          botaoBg: '#01875f',
+          botaoTexto: '#ffffff',
+          bordaInput: '#cbd5e1',
+          modalBg: '#ffffff',
+          modalHeaderBg: '#f5f6f8',
+          modalTexto: '#0a2540',
+          loginBgBody: 'linear-gradient(135deg, #0a2540 0%, #01875f 100%)',
+          loginCardBg: 'rgba(255, 255, 255, 0.95)',
+          loginTitulo: '#0a2540',
+          loginIcones: '#01875f',
+          loginCadeado: '#1e2f3e',
+          loginLabel: '#1e2f3e',
+          loginInputBg: '#ffffff',
+          loginInputBorder: '#cbd5e1',
+          loginBotaoBg: '#01875f',
+          loginBotaoText: '#ffffff',
+          loginFooter: '#94a3b8'
+        };
+        for (let key in inputs) {
+          if (inputs[key]) inputs[key].value = coresPadrao[key];
+        }
+        localStorage.setItem('cores_layout', JSON.stringify(coresPadrao));
+        aplicarCores(coresPadrao);
+        if (typeof mostrarToast === 'function') {
+          mostrarToast('Cores restauradas para o padrão!');
+        } else {
+          alert('Cores restauradas!');
+        }
+      }
+
+      const icon = document.getElementById('paleta-icon');
+      if (icon) {
+        icon.addEventListener('click', (e) => {
+          e.stopPropagation();
+          panel.style.display = panel.style.display === 'flex' ? 'none' : 'flex';
+        });
+      }
+      closeBtn.addEventListener('click', () => panel.style.display = 'none');
+      document.addEventListener('click', (e) => {
+        if (!panel.contains(e.target) && e.target !== icon && !icon?.contains(e.target)) {
+          panel.style.display = 'none';
+        }
+      });
+
+      for (let key in inputs) {
+        if (inputs[key]) inputs[key].addEventListener('input', salvarCores);
+      }
+      resetBtn.addEventListener('click', resetarCores);
+
+      carregarCores();
+    }
+  })();
+</script>
+</body>
+</html
